@@ -1,0 +1,23 @@
+name: mpls-lab
+
+topology:
+  kinds:
+    linux:
+      image: frrouting/frr:latest
+
+  nodes:
+{% for r in topology.routers %}
+    {{ r.name }}:
+      kind: linux
+      image: frrouting/frr:latest
+      binds:
+        - {{ r.name }}.conf:/etc/frr/frr.conf
+        - daemons:/etc/frr/daemons
+      exec:
+        - chown frr:frr /etc/frr/frr.conf /etc/frr/daemons
+{% endfor %}
+
+  links:
+{% for l in topology.links %}
+    - endpoints: ["{{ l.a_router }}:{{ l.a_iface }}", "{{ l.b_router }}:{{ l.b_iface }}"]
+{% endfor %}
